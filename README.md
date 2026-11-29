@@ -4,7 +4,7 @@ A serverless REST API on AWS for managing customer records. This is my AWS Solut
 
 ## Status
 
-In progress. No AWS resources have been created yet.
+In progress. The DynamoDB table and its GSI have been created. The API is not built yet.
 
 ## Planned AWS Services
 
