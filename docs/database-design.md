@@ -1,6 +1,6 @@
 # Database Design
 
-Status: Approved design. The table has not been created yet.
+Status: The table and StatusIndex were created in us-east-1 and are ACTIVE. Data operations have not been tested yet.
 
 ## Table: CustomerRecords
 
