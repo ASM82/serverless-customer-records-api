@@ -1,0 +1,1 @@
+{"requestContext": {"authorizer": {"claims": {"sub": "test-user-1"}}}, "body": "{\"CustomerName\": \"Example Trading Co.\", \"ContactPerson\": \"Sara Test\", \"Email\": \"sara@example.com\", \"City\": \"Riyadh\", \"Status\": \"LEAD\"}"}
