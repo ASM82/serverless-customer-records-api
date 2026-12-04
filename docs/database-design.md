@@ -1,6 +1,6 @@
 # Database Design
 
-Status: The table and StatusIndex were created in us-east-1 and are ACTIVE. Data operations have not been tested yet.
+Status: Created in us-east-1. Create, list, get, update, delete and the StatusIndex query were tested through direct Lambda invocation.
 
 ## Table: CustomerRecords
 
