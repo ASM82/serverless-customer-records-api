@@ -1,0 +1,1 @@
+{"httpMethod": "DELETE", "pathParameters": {"customerId": "333f8272-c920-413c-923a-8a8a63c54430"}, "requestContext": {"authorizer": {"claims": {"sub": "test-user-2"}}}}
