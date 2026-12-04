@@ -1,0 +1,1 @@
+{"httpMethod": "GET", "requestContext": {"authorizer": {"claims": {"sub": "test-user-2"}}}}

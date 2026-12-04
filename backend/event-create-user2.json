@@ -1,0 +1,1 @@
+{"httpMethod": "POST", "requestContext": {"authorizer": {"claims": {"sub": "test-user-2"}}}, "body": "{\"CustomerName\": \"Demo Foods\", \"ContactPerson\": \"Omar Test\", \"Email\": \"omar@example.com\", \"City\": \"Jeddah\", \"Status\": \"ACTIVE\"}"}
