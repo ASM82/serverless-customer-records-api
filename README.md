@@ -58,7 +58,7 @@ flowchart LR
 | **AWS Lambda (API)** | `customer-records-api` (`python3.14`, `AWS_PROXY`) | Input validation, business logic, DynamoDB CRUD |
 | **AWS Lambda (Audit)** | `customer-records-audit` (`python3.14`, Stream trigger) | Processes DynamoDB Stream events for audit logging |
 | **Amazon DynamoDB** | `CustomerRecords` (`PAY_PER_REQUEST`, GSI `StatusIndex`, Streams) | Low-latency NoSQL storage with status filtering and change capture |
-| **AWS IAM** | Scoped execution roles (`iam/`) | Permissions for API Lambda (`permissions-policy.json`) and Audit Lambda (`audit-execution-role.json`) |
+| **AWS IAM** | Scoped execution roles (`iam/`) | API Lambda: custom least-privilege policy (`permissions-policy.json`). Audit Lambda: AWS managed policy `AWSLambdaDynamoDBExecutionRole` (copy in `audit-execution-role.json`) |
 | **Amazon CloudWatch** | Log groups for API and Audit Lambdas | Operational observability and JSON audit trail |
 
 > *Security Note: AWS Account IDs are intentionally replaced with `<ACCOUNT_ID>` in this public repository.*
@@ -69,6 +69,7 @@ flowchart LR
 
 - **Multi-Tenant Data Isolation:** Partition keys are derived exclusively from the Cognito-verified `sub` claim (`PK = USER#{sub}`, `SK = CUSTOMER#{customerId}`). Cross-user read, update, and delete attempts return `404 Not Found` because the key is always built from the verified `sub` (see [`docs/test-results.md`](docs/test-results.md)).
 - **Known Limitation:** The API Lambda execution role can access every user's items in the table. Tenant isolation is enforced by application code, not by IAM, so it depends on the key-building logic and its tests. A stricter option is per-request scoped credentials using the `dynamodb:LeadingKeys` IAM policy condition.
+- **Audit role scope:** The audit Lambda uses the AWS managed policy `AWSLambdaDynamoDBExecutionRole`, which grants stream and log permissions on `Resource: "*"`. This is simpler to set up but broader than least privilege. A stricter option is a custom policy limited to this table's Stream ARN and the audit function's log group.
 - **Efficient Status Filtering (GSI):** A Global Secondary Index (`StatusIndex`) uses composite key `GSI1PK = USER#{sub}#STATUS#{Status}` to filter customers by `LEAD`, `ACTIVE`, or `INACTIVE` without full table scans. See [`docs/database-design.md`](docs/database-design.md).
 - **Safe Mutations (Conditional Writes):** `UpdateItem` and `DeleteItem` enforce `ConditionExpression="attribute_exists(PK)"` to prevent accidental record creation on invalid IDs.
 - **Defense-in-Depth Frontend & API Security:**
