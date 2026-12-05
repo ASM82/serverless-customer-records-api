@@ -31,7 +31,7 @@ Tested end-to-end through the live CloudFront URL (`https://d2s5tmvytu79c5.cloud
 | 1 | Sign in via Cognito and load customer list | 200 OK, list rendered | 200 OK, records loaded |
 | 2 | Submit create form with empty required field | Blocked by frontend validation | Blocked before API call |
 | 3 | Create customer with `CustomerName = <b>test</b>` (XSS check) | Stored (201) and rendered literally as `<b>test</b>` via `textContent` | Rendered literally with angle brackets; no HTML execution |
-| 4 | Delete `<b>test</b>` record and inspect `/aws/lambda/customer-records-audit` logs | 200 OK and JSON `REMOVE` audit entry in CloudWatch | Verified (`"auditEvent": "REMOVE"`, `"customerName": "test"`, `"oldStatus": "LEAD"`, `"newStatus": null`) |
+| 4 | Delete the `test` record from the UI and inspect `/aws/lambda/customer-records-audit` logs | 200 OK and JSON `REMOVE` audit entry in CloudWatch | Verified (`"auditEvent": "REMOVE"`, `"customerName": "test"`, `"oldStatus": "LEAD"`, `"newStatus": null`) |
 
 ## Not tested yet
 
