@@ -191,13 +191,12 @@
         const items = (data && data.customers) || [];
         items.forEach((c) => {
           const tr = document.createElement("tr");
-          tr.innerHTML =
-            "<td>" + (c.CustomerName || "") + "</td>" +
-            "<td>" + (c.ContactPerson || "") + "</td>" +
-            "<td>" + (c.Email || "") + "</td>" +
-            "<td>" + (c.City || "") + "</td>" +
-            "<td>" + (c.Status || "") + "</td>" +
-            "<td></td>";
+          [c.CustomerName, c.ContactPerson, c.Email, c.City, c.Status].forEach((value) => {
+            const td = document.createElement("td");
+            td.textContent = value || "";
+            tr.appendChild(td);
+          });
+          tr.appendChild(document.createElement("td"));
 
           const actionsTd = tr.lastElementChild;
           const editBtn = document.createElement("button");
