@@ -1,4 +1,4 @@
-# Test Results
+﻿# Test Results
 
 Date: 2026-12-04. Environment: AWS us-east-1, API Gateway stage `prod`, two synthetic Cognito users (user1 and user2) with real ID tokens. All data is synthetic. Tokens are not recorded here.
 
@@ -22,6 +22,17 @@ Date: 2026-12-04. Environment: AWS us-east-1, API Gateway stage `prod`, two synt
 
 Create, list, list by status (StatusIndex), get, update and delete were tested on the real DynamoDB table. Requests from a different user for another user's customer returned 404. These tests do not cover token verification.
 
+## Live SPA & DynamoDB Stream Audit Verification (2026-12-05)
+
+Tested end-to-end through the live CloudFront URL (`https://d2s5tmvytu79c5.cloudfront.net`):
+
+| # | Test Case | Expected | Actual |
+|---|-----------|----------|--------|
+| 1 | Sign in via Cognito and load customer list | 200 OK, list rendered | 200 OK, records loaded |
+| 2 | Submit create form with empty required field | Blocked by frontend validation | Blocked before API call |
+| 3 | Create customer with `CustomerName = <b>test</b>` (XSS check) | Stored (201) and rendered literally as `<b>test</b>` via `textContent` | Rendered literally with angle brackets; no HTML execution |
+| 4 | Delete `<b>test</b>` record and inspect `/aws/lambda/customer-records-audit` logs | 200 OK and JSON `REMOVE` audit entry in CloudWatch | Verified (`"auditEvent": "REMOVE"`, `"customerName": "test"`, `"oldStatus": "LEAD"`, `"newStatus": null`) |
+
 ## Not tested yet
 
-AWS WAF, X-Ray tracing, expired token behaviour, and input-validation tests through the API (invalid JSON, missing fields, invalid status).
+AWS WAF, X-Ray tracing, expired token behaviour, and direct API negative validation payloads (invalid JSON, unexpected fields, invalid status values).

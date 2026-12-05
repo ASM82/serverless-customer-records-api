@@ -41,7 +41,7 @@ flowchart LR
 
 1. **Frontend Delivery:** The browser loads `index.html` from **CloudFront** over HTTPS. CloudFront fetches the file from a strictly private **S3** bucket using **Origin Access Control (OAC)**.
 2. **Authentication:** The user signs in directly against **Amazon Cognito** (`USER_PASSWORD_AUTH`). Cognito returns a signed **JWT ID Token**, stored in browser `sessionStorage`.
-3. **Authorized API Access:** Every API request includes `Authorization: <ID_TOKEN>`. **API Gateway** validates the token via a Cognito Authorizer before invoking Lambda, rejecting invalid or missing tokens with `401 Unauthorized`.
+3. **Authorized API Access:** Every API request includes `Authorization: <ID_TOKEN>`. **API Gateway** validates the token via a Cognito Authorizer before invoking Lambda, rejecting missing or invalid tokens (in our tests: `401` for a missing or made-up token, `403` for a real token with a modified signature).
 4. **Isolated CRUD Execution:** `customer-records-api` extracts the verified `sub` claim from `event["requestContext"]["authorizer"]["claims"]["sub"]`, validates payloads strictly, and executes scoped queries/writes against **DynamoDB**.
 5. **Event-Driven Audit Trail:** Every `INSERT`, `MODIFY`, or `REMOVE` on `CustomerRecords` triggers a **DynamoDB Stream** (`NEW_AND_OLD_IMAGES`), invoking `customer-records-audit`, which writes structured JSON audit records (`auditEvent`, `userId`, `customerId`, `customerName`, `oldStatus`, `newStatus`) to **CloudWatch Logs**.
 
@@ -58,7 +58,7 @@ flowchart LR
 | **AWS Lambda (API)** | `customer-records-api` (`python3.14`, `AWS_PROXY`) | Input validation, business logic, DynamoDB CRUD |
 | **AWS Lambda (Audit)** | `customer-records-audit` (`python3.14`, Stream trigger) | Processes DynamoDB Stream events for audit logging |
 | **Amazon DynamoDB** | `CustomerRecords` (`PAY_PER_REQUEST`, GSI `StatusIndex`, Streams) | Low-latency NoSQL storage with status filtering and change capture |
-| **AWS IAM** | Least-privilege roles (`iam/`) | Scoped permissions for DynamoDB table/index and CloudWatch Logs |
+| **AWS IAM** | Scoped execution roles (`iam/`) | Permissions for API Lambda (`permissions-policy.json`) and Audit Lambda (`audit-execution-role.json`) |
 | **Amazon CloudWatch** | Log groups for API and Audit Lambdas | Operational observability and JSON audit trail |
 
 > *Security Note: AWS Account IDs are intentionally replaced with `<ACCOUNT_ID>` in this public repository.*
@@ -67,7 +67,8 @@ flowchart LR
 
 ## Architecture & Security Design Decisions
 
-- **Strict Multi-Tenant Data Isolation:** Partition keys are derived exclusively from the Cognito-verified `sub` claim (`PK = USER#{sub}`, `SK = CUSTOMER#{customerId}`). Cross-user read, update, or delete attempts are impossible by design and return `404 Not Found`.
+- **Multi-Tenant Data Isolation:** Partition keys are derived exclusively from the Cognito-verified `sub` claim (`PK = USER#{sub}`, `SK = CUSTOMER#{customerId}`). Cross-user read, update, and delete attempts return `404 Not Found` because the key is always built from the verified `sub` (see [`docs/test-results.md`](docs/test-results.md)).
+- **Known Limitation:** The API Lambda execution role can access every user's items in the table. Tenant isolation is enforced by application code, not by IAM, so it depends on the key-building logic and its tests. A stricter option is per-request scoped credentials using the `dynamodb:LeadingKeys` IAM policy condition.
 - **Efficient Status Filtering (GSI):** A Global Secondary Index (`StatusIndex`) uses composite key `GSI1PK = USER#{sub}#STATUS#{Status}` to filter customers by `LEAD`, `ACTIVE`, or `INACTIVE` without full table scans. See [`docs/database-design.md`](docs/database-design.md).
 - **Safe Mutations (Conditional Writes):** `UpdateItem` and `DeleteItem` enforce `ConditionExpression="attribute_exists(PK)"` to prevent accidental record creation on invalid IDs.
 - **Defense-in-Depth Frontend & API Security:**
@@ -164,4 +165,5 @@ Remove-Item audit_deploy.zip
 
 This architecture is 100% serverless and scales to zero when idle:
 - **DynamoDB (`PAY_PER_REQUEST`)**, **Lambda**, **API Gateway**, **Cognito**, **S3**, and **CloudFront** operate within AWS Free Tier / negligible pay-per-request cost for demo workloads.
-- **Optional Enterprise Add-ons (Deferred for Cost Optimization):** **AWS WAF** (~$5/month + $1/rule) and **API Gateway Response Caching** (~$14/month for 0.5 GB cache) incur hourly fixed charges even with zero traffic. For a production rollout, adding WAF (OWASP Managed Rules + Rate Limiting), AWS X-Ray distributed tracing, API Gateway Usage Plans, and CloudFront fronting the API endpoint are recommended next steps.
+- **Optional Enterprise Add-ons (Deferred for Cost Optimization):** **AWS WAF** (~$5/month + $1/rule) and **API Gateway Response Caching** (billed hourly by cache size) incur hourly fixed charges even with zero traffic. For a production rollout, adding WAF (OWASP Managed Rules + Rate Limiting), AWS X-Ray distributed tracing, API Gateway Usage Plans, and CloudFront fronting the API endpoint are recommended next steps.
+
