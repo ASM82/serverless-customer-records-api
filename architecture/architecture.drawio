@@ -1,0 +1,92 @@
+﻿<mxfile host="app.diagrams.net" agent="Serverless-CRM" version="24.7.17">
+  <diagram id="serverless-crm-arch" name="Solution Architecture">
+    <mxGraphModel dx="1280" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="720" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="&lt;b&gt;Serverless Customer Records API (Mini-CRM) — AWS Solution Architecture&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="30" y="10" width="760" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="browser" value="&lt;b&gt;End User / Browser&lt;/b&gt;&lt;br&gt;SPA (HTML/JS)&lt;br&gt;sessionStorage JWT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F7FA;strokeColor=#232F3E;strokeWidth=2;fontSize=12;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="30" y="230" width="130" height="85" as="geometry" />
+        </mxCell>
+
+        <mxCell id="aws_cloud" value="&lt;b&gt;AWS Cloud (us-east-1)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fillColor=#FAFAFA;strokeColor=#232F3E;strokeWidth=2;dashed=1;fontSize=13;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="200" y="45" width="960" height="635" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cloudfront" value="&lt;b&gt;Amazon CloudFront&lt;/b&gt;&lt;br&gt;HTTPS Edge CDN&lt;br&gt;Origin Access Control (OAC)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3EEFF;strokeColor=#8C4FFF;strokeWidth=2;fontSize=12;fontColor=#232F3E;" vertex="1" parent="aws_cloud">
+          <mxGeometry x="60" y="55" width="205" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s3" value="&lt;b&gt;Amazon S3 (Private)&lt;/b&gt;&lt;br&gt;Static Frontend Hosting&lt;br&gt;(index.html — No Public Access)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF7EB;strokeColor=#3F8624;strokeWidth=2;fontSize=12;fontColor=#232F3E;" vertex="1" parent="aws_cloud">
+          <mxGeometry x="355" y="55" width="215" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cognito" value="&lt;b&gt;Amazon Cognito&lt;/b&gt;&lt;br&gt;User Pool (USER_PASSWORD_AUTH)&lt;br&gt;Issues Signed JWT ID Token" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDECEF;strokeColor=#DD344C;strokeWidth=2;fontSize=12;fontColor=#232F3E;" vertex="1" parent="aws_cloud">
+          <mxGeometry x="60" y="190" width="205" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="apigw" value="&lt;b&gt;Amazon API Gateway&lt;/b&gt;&lt;br&gt;REST API (Stage: prod)&lt;br&gt;Cognito JWT Authorizer + CORS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDE8F2;strokeColor=#E7157B;strokeWidth=2;fontSize=12;fontColor=#232F3E;" vertex="1" parent="aws_cloud">
+          <mxGeometry x="60" y="340" width="205" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="lambda_api" value="&lt;b&gt;AWS Lambda (API)&lt;/b&gt;&lt;br&gt;customer-records-api (Python 3.14)&lt;br&gt;Validation, CRUD, PK=USER#{sub}" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E6;strokeColor=#ED7100;strokeWidth=2;fontSize=12;fontColor=#232F3E;" vertex="1" parent="aws_cloud">
+          <mxGeometry x="355" y="340" width="215" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dynamodb" value="&lt;b&gt;Amazon DynamoDB&lt;/b&gt;&lt;br&gt;Table: CustomerRecords (On-Demand)&lt;br&gt;PK: USER#{sub} | SK: CUSTOMER#{id}&lt;br&gt;GSI: StatusIndex | Streams: NEW_AND_OLD" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF0FC;strokeColor=#3B48CC;strokeWidth=2;fontSize=11;fontColor=#232F3E;" vertex="1" parent="aws_cloud">
+          <mxGeometry x="655" y="335" width="265" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="iam" value="&lt;b&gt;AWS IAM&lt;/b&gt;&lt;br&gt;Least-Privilege Execution Roles&lt;br&gt;(DynamoDB Table/GSI + Logs)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDECEF;strokeColor=#DD344C;strokeWidth=2;fontSize=12;fontColor=#232F3E;" vertex="1" parent="aws_cloud">
+          <mxGeometry x="60" y="515" width="205" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cloudwatch" value="&lt;b&gt;Amazon CloudWatch Logs&lt;/b&gt;&lt;br&gt;Structured JSON Audit Trail&lt;br&gt;+ API Lambda Execution Logs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDE8F2;strokeColor=#E7157B;strokeWidth=2;fontSize=12;fontColor=#232F3E;" vertex="1" parent="aws_cloud">
+          <mxGeometry x="355" y="515" width="215" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="lambda_audit" value="&lt;b&gt;AWS Lambda (Audit)&lt;/b&gt;&lt;br&gt;customer-records-audit (Python 3.14)&lt;br&gt;Event-Driven Stream Consumer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E6;strokeColor=#ED7100;strokeWidth=2;fontSize=12;fontColor=#232F3E;" vertex="1" parent="aws_cloud">
+          <mxGeometry x="655" y="515" width="265" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e1" value="1. HTTPS GET /" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#232F3E;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="browser" target="cloudfront">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="OAC (SigV4)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#3F8624;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="aws_cloud" source="cloudfront" target="s3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="2. Sign In -&gt; JWT" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#DD344C;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="browser" target="cognito">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="3. REST + JWT" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#E7157B;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="browser" target="apigw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="Validate JWT" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;dashed=1;strokeColor=#DD344C;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="aws_cloud" source="apigw" target="cognito">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="AWS_PROXY" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#ED7100;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="aws_cloud" source="apigw" target="lambda_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="CRUD / GSI Query" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#3B48CC;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="aws_cloud" source="lambda_api" target="dynamodb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="4. Stream Events (INSERT/MODIFY/REMOVE)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#ED7100;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="aws_cloud" source="dynamodb" target="lambda_audit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="5. JSON Audit Entry" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#E7157B;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="aws_cloud" source="lambda_audit" target="cloudwatch">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="App Logs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;dashed=1;strokeColor=#7A869A;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="aws_cloud" source="lambda_api" target="cloudwatch">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" value="Grants Permissions" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.5;dashed=1;strokeColor=#DD344C;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="aws_cloud" source="iam" target="lambda_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,144 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 660" width="1160" height="660" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#232F3E"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3F8624"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DD344C"/>
+    </marker>
+    <marker id="arrow-pink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#E7157B"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ED7100"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3B48CC"/>
+    </marker>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#687078"/>
+    </marker>
+  </defs>
+
+  <rect width="1160" height="660" fill="#FFFFFF"/>
+
+  <text x="30" y="36" font-size="20" font-weight="700" fill="#232F3E">Serverless Customer Records API (Mini-CRM) — AWS Architecture</text>
+  <text x="30" y="58" font-size="13" fill="#545B64">Region: us-east-1  |  Multi-Tenant Serverless CRUD Stack with Event-Driven Audit Trail</text>
+
+  <!-- AWS Cloud Boundary -->
+  <rect x="215" y="78" width="920" height="555" rx="12" fill="#FAFAFC" stroke="#232F3E" stroke-width="2" stroke-dasharray="8,5"/>
+  <text x="235" y="104" font-size="14" font-weight="700" fill="#232F3E">AWS Cloud (us-east-1)</text>
+
+  <!-- End User / Browser -->
+  <rect x="25" y="235" width="145" height="100" rx="10" fill="#F2F4F8" stroke="#232F3E" stroke-width="2"/>
+  <text x="97.5" y="264" text-anchor="middle" font-size="13" font-weight="700" fill="#232F3E">End User / Browser</text>
+  <text x="97.5" y="284" text-anchor="middle" font-size="11" fill="#545B64">Single-Page App (SPA)</text>
+  <text x="97.5" y="301" text-anchor="middle" font-size="11" fill="#545B64">XSS-Safe (textContent)</text>
+  <text x="97.5" y="318" text-anchor="middle" font-size="11" fill="#545B64">sessionStorage JWT</text>
+
+  <!-- CloudFront -->
+  <rect x="265" y="125" width="230" height="86" rx="10" fill="#F5F0FF" stroke="#8C4FFF" stroke-width="2"/>
+  <text x="380" y="152" text-anchor="middle" font-size="13" font-weight="700" fill="#232F3E">Amazon CloudFront</text>
+  <text x="380" y="172" text-anchor="middle" font-size="11" fill="#545B64">Global HTTPS Edge CDN</text>
+  <text x="380" y="190" text-anchor="middle" font-size="11" fill="#545B64">Origin Access Control (OAC)</text>
+
+  <!-- S3 -->
+  <rect x="575" y="125" width="235" height="86" rx="10" fill="#EFF8EC" stroke="#3F8624" stroke-width="2"/>
+  <text x="692.5" y="152" text-anchor="middle" font-size="13" font-weight="700" fill="#232F3E">Amazon S3 (Private)</text>
+  <text x="692.5" y="172" text-anchor="middle" font-size="11" fill="#545B64">Static Frontend Hosting</text>
+  <text x="692.5" y="190" text-anchor="middle" font-size="11" fill="#545B64">index.html (No Public Access)</text>
+
+  <!-- Cognito -->
+  <rect x="265" y="242" width="230" height="86" rx="10" fill="#FFF0F2" stroke="#DD344C" stroke-width="2"/>
+  <text x="380" y="269" text-anchor="middle" font-size="13" font-weight="700" fill="#232F3E">Amazon Cognito</text>
+  <text x="380" y="289" text-anchor="middle" font-size="11" fill="#545B64">User Pool (USER_PASSWORD_AUTH)</text>
+  <text x="380" y="307" text-anchor="middle" font-size="11" fill="#545B64">Issues Signed JWT ID Token</text>
+
+  <!-- API Gateway -->
+  <rect x="265" y="375" width="230" height="92" rx="10" fill="#FFF0F7" stroke="#E7157B" stroke-width="2"/>
+  <text x="380" y="403" text-anchor="middle" font-size="13" font-weight="700" fill="#232F3E">Amazon API Gateway</text>
+  <text x="380" y="423" text-anchor="middle" font-size="11" fill="#545B64">REST API (Stage: prod)</text>
+  <text x="380" y="441" text-anchor="middle" font-size="11" fill="#545B64">Cognito JWT Authorizer + CORS</text>
+
+  <!-- Lambda API -->
+  <rect x="575" y="375" width="235" height="92" rx="10" fill="#FFF5EB" stroke="#ED7100" stroke-width="2"/>
+  <text x="692.5" y="403" text-anchor="middle" font-size="13" font-weight="700" fill="#232F3E">AWS Lambda (API)</text>
+  <text x="692.5" y="423" text-anchor="middle" font-size="11" fill="#545B64">customer-records-api (Python 3.14)</text>
+  <text x="692.5" y="441" text-anchor="middle" font-size="11" fill="#545B64">Validation, CRUD, PK = USER#{sub}</text>
+
+  <!-- DynamoDB -->
+  <rect x="885" y="368" width="230" height="106" rx="10" fill="#EFF1FD" stroke="#3B48CC" stroke-width="2"/>
+  <text x="1000" y="394" text-anchor="middle" font-size="13" font-weight="700" fill="#232F3E">Amazon DynamoDB</text>
+  <text x="1000" y="413" text-anchor="middle" font-size="11" fill="#545B64">CustomerRecords (On-Demand)</text>
+  <text x="1000" y="431" text-anchor="middle" font-size="10.5" fill="#545B64">PK: USER#{sub} | SK: CUSTOMER#{id}</text>
+  <text x="1000" y="449" text-anchor="middle" font-size="10.5" fill="#545B64">GSI: StatusIndex | Streams: ON</text>
+
+  <!-- IAM -->
+  <rect x="265" y="518" width="230" height="86" rx="10" fill="#FFF0F2" stroke="#DD344C" stroke-width="2"/>
+  <text x="380" y="545" text-anchor="middle" font-size="13" font-weight="700" fill="#232F3E">AWS IAM</text>
+  <text x="380" y="565" text-anchor="middle" font-size="11" fill="#545B64">Least-Privilege Execution Roles</text>
+  <text x="380" y="583" text-anchor="middle" font-size="11" fill="#545B64">DynamoDB Table/GSI + Logs</text>
+
+  <!-- CloudWatch -->
+  <rect x="575" y="518" width="235" height="86" rx="10" fill="#FFF0F7" stroke="#E7157B" stroke-width="2"/>
+  <text x="692.5" y="545" text-anchor="middle" font-size="13" font-weight="700" fill="#232F3E">Amazon CloudWatch Logs</text>
+  <text x="692.5" y="565" text-anchor="middle" font-size="11" fill="#545B64">Structured JSON Audit Trail</text>
+  <text x="692.5" y="583" text-anchor="middle" font-size="11" fill="#545B64">+ API Lambda Execution Logs</text>
+
+  <!-- Lambda Audit -->
+  <rect x="885" y="518" width="230" height="86" rx="10" fill="#FFF5EB" stroke="#ED7100" stroke-width="2"/>
+  <text x="1000" y="545" text-anchor="middle" font-size="13" font-weight="700" fill="#232F3E">AWS Lambda (Audit)</text>
+  <text x="1000" y="565" text-anchor="middle" font-size="11" fill="#545B64">customer-records-audit (Python 3.14)</text>
+  <text x="1000" y="583" text-anchor="middle" font-size="11" fill="#545B64">Event-Driven Stream Consumer</text>
+
+  <!-- Arrows -->
+  <!-- 1. Browser -> CloudFront -->
+  <path d="M 170 258 L 192 258 L 192 168 L 262 168" fill="none" stroke="#232F3E" stroke-width="2" marker-end="url(#arrow-dark)"/>
+  <rect x="172" y="144" width="84" height="18" rx="4" fill="#FFFFFF"/>
+  <text x="214" y="157" text-anchor="middle" font-size="10.5" font-weight="600" fill="#232F3E">1. HTTPS GET /</text>
+
+  <!-- CloudFront -> S3 -->
+  <path d="M 495 168 L 572 168" fill="none" stroke="#3F8624" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="535" y="159" text-anchor="middle" font-size="10.5" font-weight="600" fill="#3F8624">OAC (SigV4)</text>
+
+  <!-- 2. Browser -> Cognito -->
+  <path d="M 170 285 L 262 285" fill="none" stroke="#DD344C" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <rect x="171" y="261" width="90" height="18" rx="4" fill="#FFFFFF"/>
+  <text x="216" y="274" text-anchor="middle" font-size="10.5" font-weight="600" fill="#DD344C">2. Sign In -> JWT</text>
+
+  <!-- 3. Browser -> API Gateway -->
+  <path d="M 170 312 L 192 312 L 192 421 L 262 421" fill="none" stroke="#E7157B" stroke-width="2" marker-end="url(#arrow-pink)"/>
+  <rect x="175" y="397" width="82" height="18" rx="4" fill="#FFFFFF"/>
+  <text x="216" y="410" text-anchor="middle" font-size="10.5" font-weight="600" fill="#E7157B">3. REST + JWT</text>
+
+  <!-- API Gateway -> Cognito (Validate JWT) -->
+  <path d="M 380 375 L 380 331" fill="none" stroke="#DD344C" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow-red)"/>
+  <text x="388" y="356" font-size="10.5" font-weight="600" fill="#DD344C">Validate JWT</text>
+
+  <!-- API Gateway -> Lambda API -->
+  <path d="M 495 421 L 572 421" fill="none" stroke="#ED7100" stroke-width="2" marker-end="url(#arrow-orange)"/>
+  <text x="535" y="412" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ED7100">AWS_PROXY</text>
+
+  <!-- Lambda API -> DynamoDB -->
+  <path d="M 810 421 L 882 421" fill="none" stroke="#3B48CC" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <text x="847" y="412" text-anchor="middle" font-size="10.5" font-weight="600" fill="#3B48CC">CRUD / GSI</text>
+
+  <!-- 4. DynamoDB -> Lambda Audit -->
+  <path d="M 1000 474 L 1000 515" fill="none" stroke="#ED7100" stroke-width="2" marker-end="url(#arrow-orange)"/>
+  <text x="1008" y="499" font-size="10.5" font-weight="600" fill="#ED7100">4. Stream Events</text>
+
+  <!-- 5. Lambda Audit -> CloudWatch -->
+  <path d="M 885 561 L 813 561" fill="none" stroke="#E7157B" stroke-width="2" marker-end="url(#arrow-pink)"/>
+  <text x="848" y="552" text-anchor="middle" font-size="10.5" font-weight="600" fill="#E7157B">5. JSON Audit</text>
+
+  <!-- Lambda API -> CloudWatch -->
+  <path d="M 692 467 L 692 515" fill="none" stroke="#687078" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-gray)"/>
+  <text x="700" y="496" font-size="10.5" fill="#687078">App Logs</text>
+
+  <!-- IAM -> Lambda API -->
+  <path d="M 460 518 L 460 492 L 615 492 L 615 470" fill="none" stroke="#DD344C" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-red)"/>
+  <text x="535" y="486" text-anchor="middle" font-size="10.5" fill="#DD344C">IAM Role</text>
+</svg>
