@@ -1,0 +1,297 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Records — Serverless Mini-CRM</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 16px; background: #f7f8fa; color: #1f2937; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+    input, select, button { padding: 8px 10px; margin: 4px 0; border-radius: 6px; border: 1px solid #d1d5db; font-size: 14px; }
+    button { background: #111827; color: #fff; cursor: pointer; border: none; }
+    button.secondary { background: #4b5563; }
+    button.danger { background: #b91c1c; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; background: #e5e7eb; }
+    .badge.ok { background: #dcfce7; color: #166534; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border-bottom: 1px solid #e5e7eb; padding: 8px; text-align: left; font-size: 13px; }
+    pre { background: #111827; color: #e5e7eb; padding: 10px; border-radius: 6px; overflow-x: auto; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h2>Customer Records UI</h2>
+    <div>
+      <span id="authBadge" class="badge">Not signed in</span>
+      <button id="btnSignOut" class="secondary" type="button" style="display:none; margin-left:8px;">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="card" id="loginCard">
+    <h3>1. Sign In (Cognito)</h3>
+    <div class="row">
+      <input id="email" type="email" placeholder="Email (e.g. user1@example.com)" value="user1@example.com" />
+      <input id="password" type="password" placeholder="Password" />
+    </div>
+    <div style="margin-top:8px">
+      <button id="btnSignIn" type="button">Sign In</button>
+    </div>
+  </div>
+
+  <div id="appSection" style="display:none;">
+    <div class="card">
+      <h3 id="formTitle">2. Add Customer</h3>
+      <input type="hidden" id="editId" />
+      <div class="row">
+        <input id="CustomerName" placeholder="Customer Name" />
+        <input id="ContactPerson" placeholder="Contact Person" />
+        <input id="Email" placeholder="Email" />
+        <input id="City" placeholder="City" />
+        <select id="Status">
+          <option value="LEAD">LEAD</option>
+          <option value="ACTIVE">ACTIVE</option>
+          <option value="INACTIVE">INACTIVE</option>
+        </select>
+      </div>
+      <div style="margin-top:10px">
+        <button id="btnSave" type="button">Save Customer</button>
+        <button id="btnClear" class="secondary" type="button">Clear</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="topbar">
+        <h3 style="margin:0;">3. Customers</h3>
+        <div>
+          <select id="statusFilter">
+            <option value="">All Statuses</option>
+            <option value="LEAD">LEAD</option>
+            <option value="ACTIVE">ACTIVE</option>
+            <option value="INACTIVE">INACTIVE</option>
+          </select>
+          <button id="btnLoad" type="button">Refresh</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Contact</th><th>Email</th><th>City</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="customersBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Activity Log</h3>
+    <pre id="log">Ready. Please sign in.</pre>
+  </div>
+
+  <script>
+    const API_BASE_URL = "https://ut6mep13vh.execute-api.us-east-1.amazonaws.com/prod";
+    const COGNITO_ENDPOINT = "https://cognito-idp.us-east-1.amazonaws.com/";
+    const COGNITO_CLIENT_ID = "1hrec56ia6u4pqualg9ouac2c7";
+
+    let idToken = sessionStorage.getItem("crm_id_token") || "";
+    let currentUser = sessionStorage.getItem("crm_user") || "";
+
+    const log = (msg) => {
+      document.getElementById("log").textContent =
+        typeof msg === "string" ? msg : JSON.stringify(msg, null, 2);
+    };
+
+    const getHeaders = () => ({
+      "Content-Type": "application/json",
+      "Authorization": idToken
+    });
+
+    function updateAuthUI() {
+      const signedIn = Boolean(idToken);
+      document.getElementById("loginCard").style.display = signedIn ? "none" : "block";
+      document.getElementById("appSection").style.display = signedIn ? "block" : "none";
+      document.getElementById("btnSignOut").style.display = signedIn ? "inline-block" : "none";
+
+      const badge = document.getElementById("authBadge");
+      badge.textContent = signedIn ? ("Signed in: " + currentUser) : "Not signed in";
+      badge.className = signedIn ? "badge ok" : "badge";
+    }
+
+    async function signIn() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      if (!email || !password) {
+        log("Please enter both email and password.");
+        return;
+      }
+
+      log("Signing in with Cognito...");
+      try {
+        const res = await fetch(COGNITO_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-amz-json-1.1",
+            "X-Amz-Target": "AWSCognitoIdentityProviderService.InitiateAuth"
+          },
+          body: JSON.stringify({
+            AuthFlow: "USER_PASSWORD_AUTH",
+            ClientId: COGNITO_CLIENT_ID,
+            AuthParameters: { USERNAME: email, PASSWORD: password }
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.AuthenticationResult) {
+          log({ status: res.status, error: data.message || data });
+          return;
+        }
+
+        idToken = data.AuthenticationResult.IdToken;
+        currentUser = email;
+        sessionStorage.setItem("crm_id_token", idToken);
+        sessionStorage.setItem("crm_user", currentUser);
+        document.getElementById("password").value = "";
+
+        updateAuthUI();
+        await loadCustomers();
+      } catch (err) {
+        log({ error: err.message });
+      }
+    }
+
+    function signOut() {
+      idToken = "";
+      currentUser = "";
+      sessionStorage.removeItem("crm_id_token");
+      sessionStorage.removeItem("crm_user");
+      document.getElementById("customersBody").innerHTML = "";
+      resetForm();
+      updateAuthUI();
+      log("Signed out.");
+    }
+
+    async function loadCustomers() {
+      log("Loading customers...");
+      try {
+        const status = document.getElementById("statusFilter").value;
+        const url = API_BASE_URL + "/customers" + (status ? "?status=" + encodeURIComponent(status) : "");
+        const res = await fetch(url, { method: "GET", headers: getHeaders() });
+        const text = await res.text();
+        let data = text;
+        try { data = JSON.parse(text); } catch (_) {}
+
+        if (res.status === 401) {
+          signOut();
+          log({ status: 401, message: "Session expired. Please sign in again." });
+          return;
+        }
+        log({ status: res.status, data: data });
+
+        const tbody = document.getElementById("customersBody");
+        tbody.innerHTML = "";
+        const items = (data && data.customers) || [];
+        items.forEach((c) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            "<td>" + (c.CustomerName || "") + "</td>" +
+            "<td>" + (c.ContactPerson || "") + "</td>" +
+            "<td>" + (c.Email || "") + "</td>" +
+            "<td>" + (c.City || "") + "</td>" +
+            "<td>" + (c.Status || "") + "</td>" +
+            "<td></td>";
+
+          const actionsTd = tr.lastElementChild;
+          const editBtn = document.createElement("button");
+          editBtn.textContent = "Edit";
+          editBtn.className = "secondary";
+          editBtn.type = "button";
+          editBtn.onclick = () => startEdit(c);
+
+          const delBtn = document.createElement("button");
+          delBtn.textContent = "Delete";
+          delBtn.className = "danger";
+          delBtn.type = "button";
+          delBtn.onclick = () => deleteCustomer(c.CustomerID);
+
+          actionsTd.appendChild(editBtn);
+          actionsTd.appendChild(document.createTextNode(" "));
+          actionsTd.appendChild(delBtn);
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        log({ error: err.message });
+      }
+    }
+
+    function startEdit(c) {
+      document.getElementById("formTitle").textContent = "2. Edit Customer";
+      document.getElementById("editId").value = c.CustomerID || "";
+      document.getElementById("CustomerName").value = c.CustomerName || "";
+      document.getElementById("ContactPerson").value = c.ContactPerson || "";
+      document.getElementById("Email").value = c.Email || "";
+      document.getElementById("City").value = c.City || "";
+      document.getElementById("Status").value = c.Status || "LEAD";
+    }
+
+    function resetForm() {
+      document.getElementById("formTitle").textContent = "2. Add Customer";
+      document.getElementById("editId").value = "";
+      ["CustomerName", "ContactPerson", "Email", "City"].forEach((id) => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("Status").value = "LEAD";
+    }
+
+    async function saveCustomer() {
+      log("Saving customer...");
+      try {
+        const id = document.getElementById("editId").value.trim();
+        const payload = {
+          CustomerName: document.getElementById("CustomerName").value.trim(),
+          ContactPerson: document.getElementById("ContactPerson").value.trim(),
+          Email: document.getElementById("Email").value.trim(),
+          City: document.getElementById("City").value.trim(),
+          Status: document.getElementById("Status").value
+        };
+        const url = id ? (API_BASE_URL + "/customers/" + id) : (API_BASE_URL + "/customers");
+        const method = id ? "PUT" : "POST";
+        const res = await fetch(url, { method, headers: getHeaders(), body: JSON.stringify(payload) });
+        const text = await res.text();
+        let data = text;
+        try { data = JSON.parse(text); } catch (_) {}
+        log({ status: res.status, data: data });
+        if (res.ok) {
+          resetForm();
+          await loadCustomers();
+        }
+      } catch (err) {
+        log({ error: err.message });
+      }
+    }
+
+    async function deleteCustomer(id) {
+      log("Deleting customer...");
+      try {
+        const res = await fetch(API_BASE_URL + "/customers/" + id, { method: "DELETE", headers: getHeaders() });
+        const text = await res.text();
+        let data = text;
+        try { data = JSON.parse(text); } catch (_) {}
+        log({ status: res.status, data: data });
+        if (res.ok) await loadCustomers();
+      } catch (err) {
+        log({ error: err.message });
+      }
+    }
+
+    document.getElementById("btnSignIn").addEventListener("click", signIn);
+    document.getElementById("btnSignOut").addEventListener("click", signOut);
+    document.getElementById("password").addEventListener("keydown", (e) => { if (e.key === "Enter") signIn(); });
+    document.getElementById("btnLoad").addEventListener("click", loadCustomers);
+    document.getElementById("statusFilter").addEventListener("change", loadCustomers);
+    document.getElementById("btnSave").addEventListener("click", saveCustomer);
+    document.getElementById("btnClear").addEventListener("click", resetForm);
+
+    updateAuthUI();
+    if (idToken) loadCustomers();
+  </script>
+</body>
+</html>
