@@ -33,6 +33,8 @@ Tested end-to-end through the live CloudFront URL (`https://d2s5tmvytu79c5.cloud
 | 3 | Create customer with `CustomerName = <b>test</b>` (XSS check) | Stored (201) and rendered literally as `<b>test</b>` via `textContent` | Rendered literally with angle brackets; no HTML execution |
 | 4 | Delete the `test` record from the UI and inspect `/aws/lambda/customer-records-audit` logs | 200 OK and JSON `REMOVE` audit entry in CloudWatch | Verified (`"auditEvent": "REMOVE"`, `"customerName": "test"`, `"oldStatus": "LEAD"`, `"newStatus": null`) |
 
+| 5 | Open CloudWatch Traces (X-Ray) after using the UI on 2026-12-12 | Traces for the API Gateway `prod` stage and `customer-records-api` | 12 traces retrieved, all status OK, nodes: API Gateway stage and Lambda `customer-records-api` |
+
 ## Not tested yet
 
-AWS WAF, X-Ray tracing, expired token behaviour, and direct API negative validation payloads (invalid JSON, unexpected fields, invalid status values).
+AWS WAF, expired token behaviour, and direct API negative validation payloads (invalid JSON, unexpected fields, invalid status values).

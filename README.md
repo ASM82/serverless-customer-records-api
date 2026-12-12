@@ -58,7 +58,7 @@ flowchart LR
 | **AWS Lambda (API)** | `customer-records-api` (`python3.14`, `AWS_PROXY`) | Input validation, business logic, DynamoDB CRUD |
 | **AWS Lambda (Audit)** | `customer-records-audit` (`python3.14`, Stream trigger) | Processes DynamoDB Stream events for audit logging |
 | **Amazon DynamoDB** | `CustomerRecords` (`PAY_PER_REQUEST`, GSI `StatusIndex`, Streams) | Low-latency NoSQL storage with status filtering and change capture |
-| **AWS IAM** | Scoped execution roles (`iam/`) | API Lambda: custom least-privilege policy (`permissions-policy.json`). Audit Lambda: AWS managed policy `AWSLambdaDynamoDBExecutionRole` (copy in `audit-execution-role.json`) |
+| **AWS IAM** | Scoped execution roles (`iam/`) | API Lambda: custom least-privilege policy (`permissions-policy.json`) plus the AWS managed policy `AWSXRayDaemonWriteAccess` (copy in `xray-managed-policy.json`) for tracing. Audit Lambda: AWS managed policy `AWSLambdaDynamoDBExecutionRole` (copy in `audit-execution-role.json`) |
 | **Amazon CloudWatch** | Log groups for API and Audit Lambdas | Operational observability and JSON audit trail |
 
 > *Security Note: AWS Account IDs are intentionally replaced with `<ACCOUNT_ID>` in this public repository.*
@@ -166,5 +166,6 @@ Remove-Item audit_deploy.zip
 
 This architecture is 100% serverless and scales to zero when idle:
 - **DynamoDB (`PAY_PER_REQUEST`)**, **Lambda**, **API Gateway**, **Cognito**, **S3**, and **CloudFront** operate within AWS Free Tier / negligible pay-per-request cost for demo workloads.
-- **Optional Enterprise Add-ons (Deferred for Cost Optimization):** **AWS WAF** (~$5/month + $1/rule) and **API Gateway Response Caching** (billed hourly by cache size) incur hourly fixed charges even with zero traffic. For a production rollout, adding WAF (OWASP Managed Rules + Rate Limiting), AWS X-Ray distributed tracing, API Gateway Usage Plans, and CloudFront fronting the API endpoint are recommended next steps.
+- **Tracing:** AWS X-Ray active tracing is enabled on the API Gateway `prod` stage and on `customer-records-api`. The audit Lambda is not traced. The API Lambda role has the AWS managed policy `AWSXRayDaemonWriteAccess`, which grants X-Ray write permissions on `Resource: "*"`.
+- **Optional Enterprise Add-ons (Deferred for Cost Optimization):** **AWS WAF** (~$5/month + $1/rule) and **API Gateway Response Caching** (billed hourly by cache size) incur hourly fixed charges even with zero traffic. For a production rollout, adding WAF (OWASP Managed Rules + Rate Limiting), API Gateway Usage Plans, and CloudFront fronting the API endpoint are recommended next steps.
 
