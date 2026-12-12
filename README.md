@@ -129,7 +129,29 @@ All endpoints require a valid Cognito JWT ID Token in the `Authorization` header
 
 ---
 
-## Deployment
+## Screenshots
+
+All screenshots use synthetic data only.
+
+**Sign in (Cognito)**
+
+![Sign in](docs/screenshots/00-sign-in.png)
+
+**Customer list**
+
+![Customer list](docs/screenshots/01-customer-list.png)
+
+**Create a customer**
+
+![Create customer](docs/screenshots/02-create-customer.png)
+
+**Filter by status (GSI)**
+
+![Status filter](docs/screenshots/03-status-filter.png)
+
+**Audit trail in CloudWatch Logs (DynamoDB Stream)**
+
+![Audit log](docs/screenshots/04-audit-log.png)## Deployment
 
 ### 1. Deploy Frontend (S3 + CloudFront)
 
