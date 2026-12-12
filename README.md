@@ -151,7 +151,9 @@ All screenshots use synthetic data only.
 
 **Audit trail in CloudWatch Logs (DynamoDB Stream)**
 
-![Audit log](docs/screenshots/04-audit-log.png)## Deployment
+![Audit log](docs/screenshots/04-audit-log.png)
+
+## Deployment
 
 ### 1. Deploy Frontend (S3 + CloudFront)
 
